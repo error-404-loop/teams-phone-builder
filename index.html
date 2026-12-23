@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Teams Phone Builder — generate bulk Microsoft Teams Phone PowerShell locally in your browser. No CSV or user data leaves your computer."
+    />
+    <link rel="icon" href="data:," />
+    <title>Teams Phone Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <p class="brandline">error<b>404</b>loop</p>
+        <h1>Teams Phone Builder</h1>
+        <p class="tagline">
+          Build bulk Microsoft Teams Phone PowerShell from a CSV — assign numbers or remove them —
+          without installing anything.
+        </p>
+        <aside class="privacy" role="note">
+          <span class="lock" aria-hidden="true">LOCAL</span>
+          <p>
+            <strong>Runs 100% locally in your browser.</strong>
+            No CSV or user data ever leaves your computer. Parsing, validation, and PowerShell
+            generation all happen on this page.
+          </p>
+        </aside>
+      </header>
+
+      <main>
+        <section aria-labelledby="mode-h">
+          <div class="sec-head">
+            <span class="prompt" aria-hidden="true">&gt;_</span>
+            <h2 id="mode-h">Mode</h2>
+            <span class="rule" aria-hidden="true"></span>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Builder mode">
+            <button
+              type="button"
+              class="tab is-active"
+              id="tab-assign"
+              role="tab"
+              aria-selected="true"
+              aria-controls="input-panel"
+            >
+              Bulk Assign
+            </button>
+            <button
+              type="button"
+              class="tab"
+              id="tab-offboard"
+              role="tab"
+              aria-selected="false"
+              aria-controls="input-panel"
+            >
+              Bulk Offboard (Remove Numbers)
+            </button>
+          </div>
+        </section>
+
+        <section aria-labelledby="input-h">
+          <div class="sec-head">
+            <span class="prompt" aria-hidden="true">&gt;_</span>
+            <h2 id="input-h">Input</h2>
+            <span class="rule" aria-hidden="true"></span>
+          </div>
+          <div class="panel" id="input-panel">
+            <label class="field-label" id="input-label" for="csv-input"
+              >Paste CSV or tab-separated rows</label
+            >
+            <textarea id="csv-input" spellcheck="false" autocomplete="off"></textarea>
+            <p class="hint" id="input-hint">
+              Excel paste works: copy cells including the header row. Required columns:
+              UserPrincipalName, PhoneNumber, PhoneNumberType.
+            </p>
+
+            <div class="dropzone" id="dropzone">
+              Drop a .csv file here, or
+              <button type="button" class="btn" id="file-btn">Choose file</button>
+              <input
+                class="sr-only"
+                id="file-input"
+                type="file"
+                accept=".csv,text/csv,text/plain"
+              />
+            </div>
+
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="sample-btn">Load Sample Data</button>
+              <button type="button" class="btn" id="template-btn">Download CSV Template</button>
+              <button type="button" class="btn" id="clear-btn">Clear</button>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="options-h">
+          <div class="sec-head">
+            <span class="prompt" aria-hidden="true">&gt;_</span>
+            <h2 id="options-h">Output options</h2>
+            <span class="rule" aria-hidden="true"></span>
+          </div>
+          <div class="toggles">
+            <label class="toggle">
+              <input type="checkbox" id="opt-connect" checked />
+              <span>
+                <span class="name">Include Connect &amp; Tenant check header</span>
+                <span class="desc"
+                  >Adds Connect-MicrosoftTeams and Get-CsTenant | Select-Object DisplayName at the
+                  top.</span
+                >
+              </span>
+            </label>
+            <label class="toggle">
+              <input type="checkbox" id="opt-pilot" />
+              <span>
+                <span class="name">Pilot mode (first 3 users only)</span>
+                <span class="desc"
+                  >Limits generated output to the first 3 valid users so you can pilot before running
+                  the full list.</span
+                >
+              </span>
+            </label>
+            <label class="toggle">
+              <input type="checkbox" id="opt-verify" />
+              <span>
+                <span class="name">Include post-run verification snippet</span>
+                <span class="desc"
+                  >Appends a Get-CsOnlineUser voice snapshot for the processed users.</span
+                >
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section aria-labelledby="preview-h">
+          <div class="sec-head">
+            <span class="prompt" aria-hidden="true">&gt;_</span>
+            <h2 id="preview-h">Validation preview</h2>
+            <span class="rule" aria-hidden="true"></span>
+          </div>
+          <div class="badges" aria-live="polite">
+            <div class="badge">
+              <span class="k">Total rows</span>
+              <span class="v" id="badge-total">0</span>
+            </div>
+            <div class="badge badge-valid">
+              <span class="k">Valid rows</span>
+              <span class="v" id="badge-valid">0</span>
+            </div>
+            <div class="badge badge-errors">
+              <span class="k">Errors</span>
+              <span class="v" id="badge-errors">0</span>
+            </div>
+            <div class="badge badge-warnings">
+              <span class="k">Warnings</span>
+              <span class="v" id="badge-warnings">0</span>
+            </div>
+          </div>
+          <ul class="parse-errors" id="parse-errors" hidden></ul>
+          <div class="table-scroll" id="preview-wrap" hidden>
+            <table>
+              <thead id="preview-head"></thead>
+              <tbody id="preview-body"></tbody>
+            </table>
+          </div>
+          <p class="empty" id="empty-preview">
+            Paste data or load the sample to see a row-by-row validation preview.
+          </p>
+        </section>
+
+        <section aria-labelledby="output-h">
+          <div class="sec-head">
+            <span class="prompt" aria-hidden="true">&gt;_</span>
+            <h2 id="output-h">Generated PowerShell</h2>
+            <span class="rule" aria-hidden="true"></span>
+          </div>
+          <div class="terminal">
+            <div class="bar" aria-hidden="true">
+              <span class="dot o"></span><span class="dot"></span><span class="dot"></span>
+              <span class="title">Windows PowerShell — Teams Phone Builder</span>
+            </div>
+            <div class="screen">
+              <label class="sr-only" for="ps-output">Generated PowerShell</label>
+              <textarea
+                class="ps-output"
+                id="ps-output"
+                readonly
+                spellcheck="false"
+              ></textarea>
+            </div>
+          </div>
+          <div class="output-actions">
+            <button type="button" class="btn btn-primary" id="copy-btn" disabled>Copy PowerShell</button>
+            <button type="button" class="btn" id="download-btn" disabled>Download .ps1</button>
+            <p class="emitted-note" id="emitted-note">
+              Generated PowerShell appears here after you add input.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span class="brand">error<b>404</b>loop — Teams Phone Builder</span>
+        <span>Runs locally · placeholders only</span>
+      </footer>
+    </div>
+
+    <script src="js/core.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
